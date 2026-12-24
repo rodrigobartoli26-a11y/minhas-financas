@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minhas finanças</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f2022">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;box-sizing:border-box;background:#1f2022;color:#f4f4f2;font:17px/1.5 system-ui,sans-serif;text-align:center}
+img{width:112px;border-radius:34px}
+h1{font-size:26px;margin:0}
+p{margin:0;max-width:32ch}
+button,a{font:inherit;font-weight:600;min-height:48px;padding:0 24px;border:0;border-radius:24px;display:grid;place-items:center;text-decoration:none;cursor:pointer}
+button{background:#fff;color:#1f2022}
+a{background:#3a3c3f;color:#fff}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<img src="icone-192.png" alt="">
+<h1>Minhas finanças</h1>
+<p id="texto">Para instalar, toque nos três pontos do Chrome e em Adicionar à tela inicial. Depois, escolha Instalar.</p>
+<button id="instalar" hidden>Instalar</button>
+<a id="abrir" href="https://claude.ai/artifact/5zyWJwJspeSkcGoP5PAHe8">Abrir o aplicativo</a>
+<script>
+// Instalado, abre direto o aplicativo. No navegador, a página fica parada para dar tempo de instalar.
+const texto = document.getElementById('texto');
+const instalar = document.getElementById('instalar');
+if (matchMedia('(display-mode: standalone)').matches) {
+  texto.textContent = 'Abrindo…';
+  location.replace(document.getElementById('abrir').href);
+}
+let pedido;
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  pedido = e;
+  instalar.hidden = false;
+  texto.textContent = 'Toque em Instalar para pôr o ícone na tela inicial.';
+});
+instalar.addEventListener('click', () => pedido.prompt());
+addEventListener('appinstalled', () => {
+  instalar.hidden = true;
+  texto.textContent = 'Pronto. Abra pelo ícone novo na tela inicial.';
+});
+</script>
+</body>
+</html>
