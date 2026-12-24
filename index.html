@@ -17,6 +17,7 @@ p{margin:0;max-width:32ch}
 button,a{font:inherit;font-weight:600;min-height:48px;padding:0 24px;border:0;border-radius:24px;display:grid;place-items:center;text-decoration:none;cursor:pointer}
 button{background:#fff;color:#1f2022}
 a{background:#3a3c3f;color:#fff}
+a.forte{background:#fff;color:#1f2022}
 [hidden]{display:none}
 </style>
 </head>
@@ -27,12 +28,37 @@ a{background:#3a3c3f;color:#fff}
 <button id="instalar" hidden>Instalar</button>
 <a id="abrir" href="https://claude.ai/artifact/5zyWJwJspeSkcGoP5PAHe8">Abrir o aplicativo</a>
 <script>
+const abrir = document.getElementById('abrir');
 // Instalado, abre direto o aplicativo. No navegador, a página fica parada para dar tempo de instalar.
-const texto = document.getElementById('texto');
-const instalar = document.getElementById('instalar');
 if (matchMedia('(display-mode: standalone)').matches) {
-  texto.textContent = 'Abrindo…';
-  location.replace(document.getElementById('abrir').href);
+  let abriu = false;
+  const parada = () => {
+    texto.textContent = 'Toque para abrir o aplicativo.';
+    abrir.className = 'forte';
+  };
+  const abre = () => {
+    abriu = true;
+    texto.textContent = 'Abrindo…';
+    location.replace(abrir.href);
+    // se nada abriu por cima desta página, mostra o botão
+    setTimeout(() => { if (!document.hidden) parada(); }, 5000);
+  };
+  // O Chrome abre o aplicativo por cima desta página, e ela reaparece quando ele é fechado.
+  // Primeira volta: a pessoa saiu do aplicativo, então tenta fechar também esta página.
+  // Volta seguinte: a pessoa tocou no ícone, então abre de novo.
+  const volta = () => {
+    if (document.hidden) return;
+    if (!abriu) return location.reload();
+    abriu = false;
+    parada();
+    window.close();
+  };
+  document.addEventListener('visibilitychange', volta);
+  addEventListener('pageshow', e => { if (e.persisted) volta(); });
+  // Um toque direto no endereço faria o Android abrir o aplicativo do Claude.
+  // Recarregar repete a abertura pelo ícone, sem toque, e continua no Chrome.
+  document.addEventListener('click', e => { e.preventDefault(); location.reload(); });
+  abre();
 }
 let pedido;
 addEventListener('beforeinstallprompt', e => {
